@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f7f5">
+  <meta name="description" content="图片分割：在浏览器本地按宫格、长图或自由切线切割图片，可自定义行数、列数和每条切线的位置，支持单张下载和 ZIP 打包。">
+  <title>图片分割 · 本地图片切割工具</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+  <!-- 图标库 -->
+  <svg class="icon-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M20 16.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2.5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-4.5-4.5L6 21"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+    <symbol id="i-long" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M7 9h10M7 15h10"/><path d="m10 6 1-1 1 1"/></symbol>
+    <symbol id="i-free" viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/><path d="M12 3v18M3 12h18" stroke-dasharray="2.5 3"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h6M14 7h6M4 17h6M14 17h6"/><circle cx="12" cy="7" r="2"/><circle cx="12" cy="17" r="2"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7.5 11 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15ZM5 15l.6 1.7L7.3 17.3l-1.7.6L5 19.6l-.6-1.7-1.7-.6 1.7-.6L5 15Z"/></symbol>
+    <symbol id="i-package" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.2 7.6 7.8 4.5 7.8-4.5M12 12.1V21M8 5.2l8 4.6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.8A.8.8 0 0 1 9.8 4h4.4a.8.8 0 0 1 .8.8V7M7 7l.8 12.1a1 1 0 0 0 1 .9h6.4a1 1 0 0 0 1-.9L17 7M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 5v5h5"/><path d="M5.2 15.8a8 8 0 1 0 .3-8.1L4 10"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.2 1.2"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.2-1.2"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 4.2 1.8c-.9.7-1.8 1.2-1.8 2.5"/><path d="M12 17.3h.01"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/><path d="M12 14v2.5"/></symbol>
+    <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M14 7l5 5-5 5"/></symbol>
+    <symbol id="i-arrow-up-down" viewBox="0 0 24 24"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></symbol>
+    <symbol id="i-arrow-left-right" viewBox="0 0 24 24"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h13M14 5l3 3-3 3M20 16H7M10 13l-3 3 3 3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.6h.01"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html" aria-label="图片分割首页">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="brand-copy">
+          <strong>图片分割</strong>
+          <span>一张图，随你切</span>
+        </span>
+      </a>
+      <div class="header-actions">
+        <span class="privacy-chip">
+          <svg class="icon"><use href="#i-lock"></use></svg>
+          本地处理，不上传
+        </span>
+        <button class="header-help" id="headerHelpBtn" type="button" aria-label="使用说明">
+          <svg class="icon"><use href="#i-help"></use></svg>
+          <span class="hide-mobile">使用说明</span>
+        </button>
+        <button class="btn-header" id="headerChangeBtn" type="button">
+          <svg class="icon"><use href="#i-image"></use></svg>
+          <span>选择图片</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="canvas-card" aria-label="图片与切割线预览">
+      <div class="tabs" id="tabs" role="tablist" aria-label="分割方式">
+        <button class="tab is-active" id="tab-grid" type="button" role="tab" aria-selected="true" aria-controls="modeGrid" data-mode="grid">
+          <svg class="icon tab-icon"><use href="#i-grid"></use></svg>
+          <span>宫格分割</span>
+        </button>
+        <button class="tab" id="tab-long" type="button" role="tab" aria-selected="false" aria-controls="modeLong" data-mode="long" tabindex="-1">
+          <svg class="icon tab-icon"><use href="#i-long"></use></svg>
+          <span>长图分割</span>
+        </button>
+        <button class="tab" id="tab-free" type="button" role="tab" aria-selected="false" aria-controls="modeFree" data-mode="free" tabindex="-1">
+          <svg class="icon tab-icon"><use href="#i-free"></use></svg>
+          <span>自由分割</span>
+        </button>
+      </div>
+
+      <div class="stage" id="stage" aria-label="图片切割画布">
+        <div class="stage-viewport" id="viewport">
+          <div class="image-wrap" id="imageWrap" hidden>
+            <img id="mainImage" alt="待分割的图片" draggable="false" decoding="async">
+            <div class="cut-layer" id="cutLayer" aria-label="切割线"></div>
+          </div>
+          <div class="stage-empty" id="emptyState" hidden>
+            <span class="empty-icon"><svg class="icon"><use href="#i-upload"></use></svg></span>
+            <h2>把图片拖到这里</h2>
+            <p>支持 JPG、PNG、WebP 等常见图片，也可以直接粘贴剪贴板里的图片。</p>
+            <div class="empty-actions">
+              <button class="btn btn-primary" id="emptyChooseBtn" type="button">
+                <svg class="icon"><use href="#i-image"></use></svg>
+                选择图片
+              </button>
+              <button class="btn btn-ghost" id="emptyDemoBtn" type="button">看看示例</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-topbar">
+          <span class="stage-chip stage-chip-file">
+            <i class="chip-dot"></i>
+            <span id="fileChipName">山野清晨</span>
+          </span>
+          <span class="stage-chip" id="dimChip">1600 × 1000 px</span>
+        </div>
+
+        <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+          <div class="drop-card">
+            <span class="drop-icon"><svg class="icon"><use href="#i-upload"></use></svg></span>
+            <strong>松开鼠标，导入图片</strong>
+            <span>当前图片将被替换</span>
+          </div>
+        </div>
+
+        <div class="stage-loading" id="stageLoading" hidden role="status">
+          <span class="spinner"></span>
+          <span id="stageLoadingText">正在读取图片…</span>
+        </div>
+
+        <div class="drag-tip" id="dragTip" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="stage-footer">
+        <span class="stage-help">
+          <svg class="icon"><use href="#i-move"></use></svg>
+          <span id="stageHelpText">拖动绿色切线或交点，自由调整位置</span>
+        </span>
+        <span class="stage-stats" id="stageStats">1 张原图 · 8 张切图</span>
+      </div>
+    </section>
+
+    <aside class="settings-card" aria-label="分割设置">
+      <div class="settings-head">
+        <div>
+          <h1>分割设置</h1>
+          <p>切图尺寸和位置都可以精确控制</p>
+        </div>
+        <span class="live-pill"><i></i>实时预览</span>
+      </div>
+
+      <button class="quick-drop" id="quickDropBtn" type="button" title="把图片拖到窗口任意位置，或点击选择">
+        <span class="quick-drop-icon"><svg class="icon"><use href="#i-upload"></use></svg></span>
+        <span class="quick-drop-copy">
+          <strong id="quickDropTitle">一键拖入图片</strong>
+          <span id="quickDropDesc">把图片拖进窗口即可替换，或点击选择</span>
+        </span>
+      </button>
+
+      <div class="source-row">
+        <div class="source-thumb">
+          <img id="sourceThumb" alt="" decoding="async">
+          <span class="source-badge" id="sourceBadge">示例</span>
+        </div>
+        <div class="source-info">
+          <strong id="sourceName">山野清晨</strong>
+          <span id="sourceMeta">示例图片 · PNG</span>
+        </div>
+        <button class="btn-change" id="changeImageBtn" type="button" aria-label="更换图片">
+          <svg class="icon"><use href="#i-swap"></use></svg>
+          <span>更换</span>
+        </button>
+      </div>
+
+      <!-- 宫格分割 -->
+      <div class="control-panel" id="modeGrid" role="tabpanel" aria-labelledby="tab-grid" data-mode="grid">
+        <div class="field-head">
+          <span>宫格行列</span>
+          <span class="field-hint">1–12 行 / 列</span>
+        </div>
+        <div class="stepper-fields">
+          <div class="stepper-field">
+            <label for="rowsInput">行数</label>
+            <div class="stepper">
+              <button type="button" data-grid-step="rows" data-delta="-1" aria-label="减少行数"><svg class="icon"><use href="#i-minus"></use></svg></button>
+              <input id="rowsInput" type="number" inputmode="numeric" min="1" max="12" step="1" value="2" aria-label="行数">
+              <button type="button" data-grid-step="rows" data-delta="1" aria-label="增加行数"><svg class="icon"><use href="#i-plus"></use></svg></button>
+            </div>
+          </div>
+          <div class="stepper-field">
+            <label for="colsInput">列数</label>
+            <div class="stepper">
+              <button type="button" data-grid-step="cols" data-delta="-1" aria-label="减少列数"><svg class="icon"><use href="#i-minus"></use></svg></button>
+              <input id="colsInput" type="number" inputmode="numeric" min="1" max="12" step="1" value="4" aria-label="列数">
+              <button type="button" data-grid-step="cols" data-delta="1" aria-label="增加列数"><svg class="icon"><use href="#i-plus"></use></svg></button>
+            </div>
+          </div>
+        </div>
+        <p class="panel-note panel-note-soft">绿色交点可以同时移动横竖两条线；改变行列数会重新均分切线。</p>
+      </div>
+
+      <!-- 长图分割 -->
+      <div class="control-panel" id="modeLong" role="tabpanel" aria-labelledby="tab-long" data-mode="long" hidden>
+        <div class="field-head">
+          <span>分段方向</span>
+          <span class="field-hint">按图片长边切</span>
+        </div>
+        <div class="segmented" aria-label="分段方向">
+          <button class="seg-btn is-active" type="button" data-long-axis="y" aria-pressed="true">
+            <svg class="icon"><use href="#i-arrow-up-down"></use></svg>
+            上下分段
+          </button>
+          <button class="seg-btn" type="button" data-long-axis="x" aria-pressed="false">
+            <svg class="icon"><use href="#i-arrow-left-right"></use></svg>
+            左右分段
+          </button>
+        </div>
+
+        <div class="field-head field-head-spaced">
+          <span>分段方式</span>
+        </div>
+        <div class="segmented" aria-label="分段方式">
+          <button class="seg-btn is-active" type="button" data-long-method="count" aria-pressed="true">按段数</button>
+          <button class="seg-btn" type="button" data-long-method="size" aria-pressed="false">按长度</button>
+        </div>
+
+        <div class="long-block" id="longCountBlock">
+          <div class="stepper-field">
+            <label for="longCountInput">分段数量</label>
+            <div class="stepper">
+              <button type="button" data-long-count-delta="-1" aria-label="减少段数"><svg class="icon"><use href="#i-minus"></use></svg></button>
+              <input id="longCountInput" type="number" inputmode="numeric" min="2" max="30" step="1" value="3" aria-label="分段数量">
+              <button type="button" data-long-count-delta="1" aria-label="增加段数"><svg class="icon"><use href="#i-plus"></use></svg></button>
+            </div>
+          </div>
+          <p class="panel-note panel-note-soft">每段等长，最多 30 段；生成后仍可拖动切线微调。</p>
+        </div>
+
+        <div class="long-block" id="longSizeBlock" hidden>
+          <div class="px-field-row">
+            <label for="longSizeInput">每段长度</label>
+            <div class="px-field">
+              <input id="longSizeInput" type="number" inputmode="numeric" min="1" step="1" value="1080" aria-label="每段长度（像素）">
+              <span>px</span>
+            </div>
+          </div>
+          <p class="panel-note panel-note-soft" id="longSizeHint">按固定长度切分，最后一段可以较短；移动切线后会以实际位置为准。</p>
+        </div>
+      </div>
+
+      <!-- 自由分割 -->
+      <div class="control-panel" id="modeFree" role="tabpanel" aria-labelledby="tab-free" data-mode="free" hidden>
+        <div class="free-stats">
+          <div class="free-stat">
+            <span>竖切线</span>
+            <strong id="freeXCount">3</strong>
+            <em>条</em>
+          </div>
+          <div class="free-stat">
+            <span>横切线</span>
+            <strong id="freeYCount">1</strong>
+            <em>条</em>
+          </div>
+        </div>
+        <div class="free-actions">
+          <button class="btn-soft" id="addXLineBtn" type="button" title="在当前最宽的一段中间新增一条竖切线">
+            <svg class="icon"><use href="#i-plus"></use></svg>
+            添加竖线
+          </button>
+          <button class="btn-soft" id="addYLineBtn" type="button" title="在当前最宽的一段中间新增一条横切线">
+            <svg class="icon"><use href="#i-plus"></use></svg>
+            添加横线
+          </button>
+          <button class="btn-soft is-remove" id="removeXLineBtn" type="button" title="移除最右侧的一条竖切线" aria-label="减少一条竖切线（移除最右侧的一条）">
+            <svg class="icon"><use href="#i-minus"></use></svg>
+            减少竖线
+          </button>
+          <button class="btn-soft is-remove" id="removeYLineBtn" type="button" title="移除最下方的一条横切线" aria-label="减少一条横切线（移除最下方的一条）">
+            <svg class="icon"><use href="#i-minus"></use></svg>
+            减少横线
+          </button>
+        </div>
+        <p class="panel-note panel-note-soft">「添加」会落在当前最宽的一段中间；「减少」会移除最右或最下的一条。要删除指定的一条，可打开「切割线设置」逐条删除或输入像素。</p>
+      </div>
+
+      <!-- 切割线设置 -->
+      <div class="line-accordion">
+        <button class="line-toggle" id="lineSettingsToggle" type="button" aria-expanded="false" aria-controls="lineSettingsPanel">
+          <span class="line-toggle-icon"><svg class="icon"><use href="#i-sliders"></use></svg></span>
+          <span class="line-toggle-copy">
+            <strong>切割线设置</strong>
+            <small>逐条删除，或按像素精确定位</small>
+          </span>
+          <span class="line-count" id="lineSettingsCount">4 条</span>
+          <svg class="icon chevron" id="lineSettingsChevron"><use href="#i-chevron"></use></svg>
+        </button>
+        <div class="line-panel" id="lineSettingsPanel" hidden>
+          <div class="line-list" id="lineSettingsList"></div>
+        </div>
+      </div>
+
+      <!-- 导出设置 -->
+      <div class="export-block">
+        <div class="export-title">
+          <span>导出设置</span>
+          <span class="export-sub">按需选择格式、尺寸和位置</span>
+        </div>
+        <div class="setting-row">
+          <div class="setting-copy">
+            <strong>保持原始尺寸</strong>
+            <span id="originalHint">按原始尺寸导出，细节更完整</span>
+          </div>
+          <label class="switch">
+            <input id="keepOriginal" type="checkbox" checked aria-label="保持原始尺寸">
+            <span class="switch-ui"></span>
+          </label>
+        </div>
+        <div class="setting-row setting-row-inline">
+          <label class="setting-copy" for="formatSelect"><strong>图片格式</strong></label>
+          <div class="select-wrap">
+            <select id="formatSelect" aria-label="图片格式">
+              <option value="png">PNG · 无损透明</option>
+              <option value="jpeg">JPG · 体积更小</option>
+              <option value="webp">WebP · 体积更小</option>
+            </select>
+            <svg class="icon"><use href="#i-chevron"></use></svg>
+          </div>
+        </div>
+        <div class="setting-row setting-row-inline" id="qualityRow" hidden>
+          <label class="setting-copy" for="qualityRange"><strong>有损画质</strong></label>
+          <div class="quality-control">
+            <input id="qualityRange" type="range" min="60" max="100" step="1" value="92" aria-label="有损图片画质">
+            <span id="qualityValue">92%</span>
+          </div>
+        </div>
+        <div class="setting-row setting-row-location">
+          <div class="setting-copy">
+            <strong>导出位置</strong>
+            <span id="exportLocationHint" class="location-hint">浏览器默认下载文件夹</span>
+          </div>
+          <button class="location-btn" id="chooseExportDirBtn" type="button" title="选择一个文件夹作为导出位置">
+            <svg class="icon"><use href="#i-folder"></use></svg>
+            <span id="chooseExportDirLabel">选择文件夹</span>
+          </button>
+        </div>
+        <button class="location-reset" id="resetExportDirBtn" type="button" hidden>改回浏览器默认下载</button>
+      </div>
+
+      <div class="settings-footer">
+        <div class="result-strip">
+          <div>
+            <span>切图结果</span>
+            <strong id="resultText">1 张原图 → 8 张切图</strong>
+          </div>
+          <span class="result-badge" id="resultBadge">2 × 4</span>
+        </div>
+        <button class="btn-generate" id="generateBtn" type="button">
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <span class="btn-icon" id="generateIcon"><svg class="icon"><use href="#i-sparkles"></use></svg></span>
+          <span id="generateLabel">生成切图预览</span>
+          <span class="cta-count" id="generateCount">8</span>
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="page-note">
+    <span class="note-dot"></span>
+    所有切割和打包都在本机浏览器里完成，图片不会上传或离开这台设备。
+  </footer>
+
+  <input id="fileInput" type="file" accept="image/*" hidden>
+
+  <!-- 切图预览弹窗 -->
+  <dialog class="modal preview-modal" id="previewDialog" aria-labelledby="previewTitle">
+    <div class="modal-shell">
+      <header class="modal-head">
+        <div>
+          <span class="eyebrow">EXPORT PREVIEW</span>
+          <h2 id="previewTitle">切图预览</h2>
+          <p id="previewMeta"></p>
+        </div>
+        <button class="modal-close" id="previewClose" type="button" aria-label="关闭预览">
+          <svg class="icon"><use href="#i-close"></use></svg>
+        </button>
+      </header>
+      <div class="preview-body" id="previewBody">
+        <div class="preview-grid" id="previewGrid"></div>
+      </div>
+      <footer class="modal-footer">
+        <div class="modal-status" id="modalStatus">
+          <svg class="icon"><use href="#i-lock"></use></svg>
+          <span id="modalStatusText">图片只在本地处理，不会上传</span>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="previewCloseFooter" type="button">继续调整</button>
+          <button class="btn btn-primary zip-btn" id="downloadZipBtn" type="button">
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span class="btn-icon" id="zipIcon"><svg class="icon"><use href="#i-package"></use></svg></span>
+            <span id="zipLabel">打包下载</span>
+          </button>
+          <button class="btn btn-primary gallery-btn" id="saveAllGalleryBtn" type="button" title="把全部切图保存到手机相册，单张切图也会默认存入相册" hidden>
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span class="btn-icon"><svg class="icon"><use href="#i-image"></use></svg></span>
+            <span id="saveAllGalleryLabel">全部存相册</span>
+          </button>
+        </div>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- 使用说明弹窗 -->
+  <dialog class="modal help-modal" id="helpDialog" aria-labelledby="helpTitle">
+    <div class="modal-shell">
+      <header class="modal-head">
+        <div>
+          <span class="eyebrow">HOW TO USE</span>
+          <h2 id="helpTitle">使用说明</h2>
+          <p>三步切好一张图，切割位置、导出尺寸、格式和保存位置都能自己定。</p>
+        </div>
+        <button class="modal-close" id="helpClose" type="button" aria-label="关闭使用说明">
+          <svg class="icon"><use href="#i-close"></use></svg>
+        </button>
+      </header>
+      <div class="help-body">
+        <ol class="help-steps">
+          <li>
+            <span class="help-index">01</span>
+            <div>
+              <strong>选择一张图片</strong>
+              <p id="helpStep1">点击「选择图片」，也可以把图片拖进窗口（或「一键拖入图片」区域），或直接粘贴剪贴板里的图片。图片只会在本机处理。</p>
+            </div>
+          </li>
+          <li>
+            <span class="help-index">02</span>
+            <div>
+              <strong>调整行数、列数和切线位置</strong>
+              <p>「宫格分割」适合规则切片，「长图分割」按段数或长度切长截图，「自由分割」可以分别添加、减少切线，也可以在「切割线设置」里逐条删除。直接拖动绿色切线或白色交点即可调整；打开「切割线设置」可输入像素精确控制位置。</p>
+            </div>
+          </li>
+          <li>
+            <span class="help-index">03</span>
+            <div>
+              <strong>选择保存位置并导出</strong>
+              <p id="helpStep3">在「导出设置 → 导出位置」可以选择一个文件夹作为直接输出目录；不选择时使用浏览器默认下载文件夹。再选择是否保持原始尺寸以及导出格式，点击「生成切图预览」。可以单独导出每一张，也可以一次打包成 ZIP。JPG 会把透明区域填充为白色。</p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="help-tips">
+          <div class="help-tip">
+            <span class="help-tip-icon"><svg class="icon"><use href="#i-move"></use></svg></span>
+            <div><strong>键盘微调</strong><span>选中切线后按方向键移动，<kbd>Shift</kbd> 加速，<kbd>Alt</kbd> 精细移动。</span></div>
+          </div>
+          <div class="help-tip">
+            <span class="help-tip-icon"><svg class="icon"><use href="#i-trash"></use></svg></span>
+            <div><strong>删除切线</strong><span>在「自由分割」里用「减少竖线 / 减少横线」移除一条；也可以选中切线后按 <kbd>Delete</kbd>，或点击切割线设置里的删除按钮删除指定切线。</span></div>
+          </div>
+          <div class="help-tip">
+            <span class="help-tip-icon"><svg class="icon"><use href="#i-folder"></use></svg></span>
+            <div><strong>导出位置</strong><span id="helpExportTip">自选文件夹需要新版 Chrome 或 Edge。浏览器只会显示文件夹名称，刷新页面后需重新选择；同名文件会自动加上 (1)、(2) 后缀，不会覆盖已有文件。</span></div>
+          </div>
+          <div class="help-tip">
+            <span class="help-tip-icon"><svg class="icon"><use href="#i-info"></use></svg></span>
+            <div><strong>使用小贴士</strong><span>宫格最多 12 行 × 12 列；长图最多 30 段；自由分割每个方向最多 12 条切线。</span></div>
+          </div>
+        </div>
+      </div>
+      <footer class="modal-footer help-footer">
+        <div class="modal-status">
+          <svg class="icon"><use href="#i-lock"></use></svg>
+          <span>本地运行 · 离线可用 · 不上传图片</span>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-primary" id="helpCloseFooter" type="button">
+            <svg class="icon"><use href="#i-check"></use></svg>
+            开始使用
+          </button>
+        </div>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- 页面提示 -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg class="icon toast-icon" id="toastIcon"><use href="#i-check"></use></svg>
+    <span id="toastText"></span>
+  </div>
+
+  <script src="./assets/core.js"></script>
+  <script src="./assets/app.js"></script>
+</body>
+</html>
